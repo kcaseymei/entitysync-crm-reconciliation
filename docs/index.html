@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EntitySync Dashboard</title>
+<meta name="description" content="Read-only snapshot of EntitySync, a CRM entity resolution and reconciliation engine with human review (technical take-home, fictional data).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f4f3f0;
+  --surface-1: #fcfcfb;
+  --surface-2: #f1f0ec;
+  --border: #e3e1dc;
+  --text-primary: #0b0b0b;
+  --text-secondary: #46453f;
+  --text-muted: #6f6e69;
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --reference: #c9c8c2;
+  --accent-soft: #e8f0fb;
+  --good: #0f7b3e;
+  --good-soft: #e3f3e8;
+  --warn: #9a5b00;
+  --warn-soft: #fbf0dc;
+  --bad: #b3261e;
+  --bad-soft: #fbe6e4;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface-0: #111110;
+    --surface-1: #1a1a19;
+    --surface-2: #222220;
+    --border: #2e2e2c;
+    --text-primary: #f0efec;
+    --text-secondary: #cfcec6;
+    --text-muted: #9a9991;
+    --series-1: #3987e5;
+    --series-2: #d95926;
+    --series-3: #199e70;
+    --reference: #4a4945;
+    --accent-soft: #1b2a3d;
+    --good: #5cc98a;
+    --good-soft: #15291d;
+    --warn: #e0a54a;
+    --warn-soft: #2e2414;
+    --bad: #f08a80;
+    --bad-soft: #3a1c19;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-0: #111110;
+  --surface-1: #1a1a19;
+  --surface-2: #222220;
+  --border: #2e2e2c;
+  --text-primary: #f0efec;
+  --text-secondary: #cfcec6;
+  --text-muted: #9a9991;
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  --series-3: #199e70;
+  --reference: #4a4945;
+  --accent-soft: #1b2a3d;
+  --good: #5cc98a;
+  --good-soft: #15291d;
+  --warn: #e0a54a;
+  --warn-soft: #2e2414;
+  --bad: #f08a80;
+  --bad-soft: #3a1c19;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--surface-0); color: var(--text-primary);
+  font: 15px/1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+a { color: var(--series-1); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.86em; }
+b, strong { font-weight: 600; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px 56px; }
+
+header.hero { padding: 36px 0 8px; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+h1 { font-size: clamp(26px, 4.4vw, 36px); line-height: 1.15; margin: 6px 0 10px; letter-spacing: -.01em; }
+.lede { font-size: 16.5px; color: var(--text-secondary); max-width: 760px; margin: 0 0 16px; }
+.disclosure {
+  display: flex; gap: 10px; align-items: flex-start; max-width: 760px;
+  background: var(--warn-soft); color: var(--text-primary); border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent);
+  border-radius: 10px; padding: 10px 14px; font-size: 13.5px;
+}
+.disclosure b { color: var(--warn); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 4px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px;
+  font-weight: 600; font-size: 14px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary);
+}
+.btn.primary { background: var(--series-1); border-color: var(--series-1); color: #fff; }
+.btn:hover { text-decoration: none; filter: brightness(1.05); }
+.btn svg { width: 16px; height: 16px; }
+
+section { margin-top: 34px; }
+h2 { font-size: 20px; margin: 0 0 4px; letter-spacing: -.005em; }
+.sub { color: var(--text-muted); font-size: 14px; margin: 0 0 14px; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.kpi .label { font-size: 12.5px; color: var(--text-muted); font-weight: 500; }
+.kpi .value { font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.kpi .note { font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; }
+.kpi.good .value { color: var(--good); }
+.kpi.bad .value { color: var(--bad); }
+
+.pipeline { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; counter-reset: step; }
+.step { position: relative; background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.step::before {
+  counter-increment: step; content: counter(step);
+  display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--accent-soft); color: var(--series-1); font-size: 12px; font-weight: 700; margin-bottom: 6px;
+}
+.step:not(:last-child)::after {
+  content: ""; position: absolute; right: -9px; top: 50%; width: 8px; height: 8px;
+  border-top: 2px solid var(--text-muted); border-right: 2px solid var(--text-muted); transform: translateY(-50%) rotate(45deg);
+}
+.step h3 { font-size: 14px; margin: 0 0 3px; }
+.step p { font-size: 12.5px; color: var(--text-secondary); margin: 0; }
+.step.human { border-color: var(--series-2); }
+.step.human::before { background: color-mix(in srgb, var(--series-2) 15%, transparent); color: var(--series-2); }
+
+.grid2 { display: grid; grid-template-columns: 3fr 2fr; gap: 14px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--text-secondary); margin-bottom: 12px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.bars { display: grid; gap: 10px; }
+.bar-row { display: grid; grid-template-columns: 170px 1fr 34px; align-items: center; gap: 10px; font-size: 13.5px; }
+.bar-row .name b { display: block; font-size: 13.5px; }
+.bar-row .name span { font-size: 12px; color: var(--text-muted); }
+.track { display: flex; gap: 2px; height: 22px; }
+.seg { height: 100%; border-radius: 3px; min-width: 3px; }
+.bar-row .n { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.outcome { display: grid; gap: 14px; }
+.donut-wrap { display: flex; align-items: center; gap: 18px; }
+.donut { width: 120px; height: 120px; flex: none; }
+.big { font-size: 13px; color: var(--text-secondary); }
+.big b { font-size: 15px; color: var(--text-primary); }
+.callout { font-size: 13.5px; background: var(--surface-2); border-radius: 10px; padding: 10px 12px; color: var(--text-secondary); }
+
+.examples { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+.ex { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.ex.rejected { border-color: color-mix(in srgb, var(--bad) 45%, var(--border)); }
+.ex-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ex h3 { font-size: 15px; margin: 0; width: 100%; }
+.pill { font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--text-secondary); white-space: nowrap; }
+.pill.kind { background: var(--accent-soft); color: var(--series-1); }
+.pill.applied { background: var(--good-soft); color: var(--good); }
+.pill.rejected { background: var(--bad-soft); color: var(--bad); }
+.pill.low { background: var(--warn-soft); color: var(--warn); }
+.ex .summary { font-size: 13.5px; color: var(--text-secondary); margin: 0; }
+table.ba { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.ba th { text-align: left; font-size: 11.5px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; padding: 4px 6px; border-bottom: 1px solid var(--border); }
+table.ba td { padding: 6px; vertical-align: top; border-bottom: 1px solid var(--border); }
+table.ba td:first-child { color: var(--text-muted); white-space: nowrap; width: 1%; }
+td.before { color: var(--text-secondary); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--text-muted) 60%, transparent); }
+td.before.empty { text-decoration: none; color: var(--text-muted); }
+td.after { font-weight: 600; }
+.ex.rejected td.after { text-decoration: line-through; font-weight: 500; color: var(--text-muted); }
+.ex.rejected td.before { text-decoration: none; font-weight: 600; color: var(--text-primary); }
+.evidence { margin: 0; padding-left: 18px; font-size: 12.5px; color: var(--text-secondary); }
+.evidence li { margin: 2px 0; }
+.reason { font-size: 13px; background: var(--bad-soft); border-radius: 8px; padding: 8px 10px; }
+
+.runs-chart { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; align-items: end; height: 170px; padding-top: 8px; border-bottom: 1px solid var(--border); }
+.run-col { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; position: relative; }
+.run-col .stack { display: flex; flex-direction: column-reverse; gap: 2px; }
+.run-col .stack div { border-radius: 3px 3px 0 0; }
+.run-col .val { font-size: 11px; text-align: center; color: var(--text-muted); font-variant-numeric: tabular-nums; margin-bottom: 2px; }
+.runs-x { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 4px; }
+.runs-x b { display: block; color: var(--text-secondary); font-weight: 600; }
+
+.table-scroll { overflow-x: auto; }
+table.data { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 520px; }
+table.data th { text-align: left; font-size: 11.5px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+table.data td { padding: 7px 8px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+details summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--series-1); }
+details[open] summary { margin-bottom: 10px; }
+
+footer { margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text-muted); }
+footer p { margin: 4px 0; }
+.theme-toggle { position: absolute; top: 12px; right: 12px; z-index: 5; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-secondary); cursor: pointer; display: grid; place-items: center; }
+.theme-toggle svg { width: 18px; height: 18px; }
+.err { color: var(--bad); }
+
+@media (max-width: 900px) {
+  .pipeline { grid-template-columns: repeat(3, 1fr); }
+  .step:nth-child(3)::after { display: none; }
+  .grid2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .pipeline { grid-template-columns: 1fr; }
+  .step:not(:last-child)::after { right: auto; left: 24px; top: auto; bottom: -9px; transform: rotate(135deg); display: block; }
+  .bar-row { grid-template-columns: 116px 1fr 26px; }
+  .examples { grid-template-columns: 1fr; }
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .kpi .value { font-size: 26px; }
+  .runs-x span { display: none; }
+}
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle" aria-label="Toggle light or dark theme">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+</button>
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Read-only project snapshot</div>
+    <h1>EntitySync: keeping a CRM in sync with who actually owns each facility</h1>
+    <p class="lede">Senior-care facilities are bought, sold and renamed all the time, and the CRM drifts. EntitySync scrapes the operator's website, matches every facility to CRM accounts by address, turns each disagreement into a proposed change with evidence, and writes to the CRM only after a person approves it. Every write is read back and verified.</p>
+    <div class="disclosure" id="disclosure"><b>Note</b><span>Loading…</span></div>
+    <div class="actions">
+      <a class="btn primary" href="https://youtu.be/8TruP7GUghI" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Watch the 2.5-min demo</a>
+      <a class="btn" href="https://github.com/kcaseymei/entitysync-crm-reconciliation" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>Code on GitHub</a>
+    </div>
+  </header>
+
+  <section>
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <p class="sub">The daily job only proposes. Writing to the CRM needs a person to click Approve.</p>
+    <div class="pipeline">
+      <div class="step"><h3>Scrape website</h3><p id="stepScrape">The operator's site is the source of truth.</p></div>
+      <div class="step"><h3>Read CRM</h3><p id="stepCrm">Paginated, read-only by default.</p></div>
+      <div class="step"><h3>Match by address</h3><p>Street + ZIP first: names change on a sale, buildings don't move.</p></div>
+      <div class="step"><h3>Apply rules</h3><p>Rename, re-parent, change of ownership, duplicate, create, not on website.</p></div>
+      <div class="step human"><h3>Human review</h3><p>Each proposal shows before/after and evidence. Approve or reject with a reason.</p></div>
+      <div class="step"><h3>Write and verify</h3><p>Re-check, write, then read every value back from the CRM.</p></div>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>What the CRM got wrong</h2>
+      <p class="sub">Proposals from the first run, by type of discrepancy.</p>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>Approved and applied</span><span><i style="background:var(--series-2)"></i>Rejected by reviewer</span></div>
+      <div class="bars" id="byKind"></div>
+    </div>
+    <div class="card outcome">
+      <div>
+        <h2>Review outcome</h2>
+        <p class="sub">Every proposal was decided by a person.</p>
+      </div>
+      <div class="donut-wrap" id="outcome"></div>
+      <div id="confidence"></div>
+      <div class="callout" id="safety"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Before and after</h2>
+    <p class="sub">One proposal of each type, as the reviewer saw it, plus the one that was rejected.</p>
+    <div class="examples" id="examples"></div>
+  </section>
+
+  <section class="card">
+    <h2>Run history</h2>
+    <p class="sub">Each run re-scrapes and re-reads everything. Decided proposals keep their fingerprint, so they are never proposed again.</p>
+    <div class="legend"><span><i style="background:var(--series-1)"></i>New proposals</span><span><i style="background:var(--reference)"></i>Still waiting for review</span><span><i style="background:var(--series-3)"></i>Already decided (not re-proposed)</span></div>
+    <div class="runs-chart" id="runsChart"></div>
+    <div class="runs-x" id="runsX"></div>
+    <details style="margin-top:16px">
+      <summary>Show run table</summary>
+      <div class="table-scroll"><table class="data" id="runsTable"></table></div>
+    </details>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary id="queueSummary">Show all proposals</summary>
+      <div class="table-scroll"><table class="data" id="queueTable"></table></div>
+    </details>
+  </section>
+
+  <footer>
+    <p id="footDisclosure"></p>
+    <p id="snapshot"></p>
+    <p>This page is a static, read-only export (<code>export_dashboard.py</code> → <code>docs/dashboard.json</code>). The live review app needs a sandbox CRM token, so it is shown in the demo video instead.</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  const root = document.documentElement;
+  const toggle = document.getElementById('themeToggle');
+  try { const t = localStorage.getItem('theme'); if (t) root.dataset.theme = t; } catch (e) {}
+  toggle.addEventListener('click', () => {
+    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
+  });
+})();
+
+const KIND = {
+  UPDATE: ['Update', 'rename or address fix'],
+  REPARENT: ['Re-parent', 'wrong parent company'],
+  CHOW: ['Change of ownership', 'new account, old one kept'],
+  DUPLICATE: ['Duplicate', 'same building twice'],
+  CREATE: ['Create', 'missing from the CRM'],
+  NEEDS_REVIEW: ['Not on website', 'flagged, not changed'],
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = iso => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const fmtTime = iso => new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC', hour12: false }) + ' UTC';
+
+fetch('dashboard.json').then(r => r.json()).then(render).catch(e => {
+  document.getElementById('kpis').innerHTML = '<p class="err">Could not load dashboard.json.</p>';
+});
+
+function render(d) {
+  const k = d.kpis;
+  document.querySelector('#disclosure span').textContent = d.disclosure;
+  document.getElementById('footDisclosure').textContent = d.disclosure;
+  document.getElementById('snapshot').textContent = `Data snapshot from the last run, ${fmtTime(d.snapshot.last_run_at)}.`;
+  document.getElementById('stepScrape').textContent =
+    `${k.pages_crawled} pages crawled, ${k.facilities_on_website} facilities found (directory says ${k.stated_counts.directory}, homepage says ${k.stated_counts.homepage}).`;
+  document.getElementById('stepCrm').textContent = `${k.crm_accounts_start} accounts read; read-only unless a proposal is approved.`;
+
+  const tiles = [
+    ['CRM accounts at start', k.crm_accounts_start, `${k.crm_accounts_end} after changes`],
+    ['Facilities on website', k.facilities_on_website, `from ${k.pages_crawled} pages`],
+    ['Proposals', k.proposals, 'from the first run'],
+    ['Applied', k.applied, `${k.applied_and_verified} read back and verified`, 'good'],
+    ['Rejected', k.rejected, 'with a written reason', 'bad'],
+    ['Duplicates on rerun', k.duplicate_creates, `${k.new_proposals_after_first_run} new proposals in ${k.runs - 1} reruns`, 'good'],
+  ];
+  document.getElementById('kpis').innerHTML = tiles.map(([l, v, n, c]) =>
+    `<div class="kpi ${c || ''}"><div class="label">${esc(l)}</div><div class="value">${v}</div><div class="note">${esc(n)}</div></div>`).join('');
+
+  const max = Math.max(...d.by_kind.map(x => x.total));
+  document.getElementById('byKind').innerHTML = d.by_kind.map(x => {
+    const [name, hint] = KIND[x.kind];
+    const w = n => (n / max * 100).toFixed(1) + '%';
+    return `<div class="bar-row" title="${x.applied} applied, ${x.rejected} rejected">
+      <div class="name"><b>${esc(name)}</b><span>${esc(hint)}</span></div>
+      <div class="track">${x.applied ? `<div class="seg" style="width:${w(x.applied)};background:var(--series-1)"></div>` : ''}${x.rejected ? `<div class="seg" style="width:${w(x.rejected)};background:var(--series-2)"></div>` : ''}</div>
+      <div class="n">${x.total}</div></div>`;
+  }).join('');
+
+  const r = 50, c = 2 * Math.PI * r, frac = k.applied / k.proposals;
+  document.getElementById('outcome').innerHTML = `
+    <svg class="donut" viewBox="0 0 120 120" role="img" aria-label="${k.applied} of ${k.proposals} applied">
+      <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--series-2)" stroke-width="14"/>
+      <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--series-1)" stroke-width="14"
+        stroke-dasharray="${(c * frac - 2).toFixed(2)} ${c}" transform="rotate(-90 60 60)"/>
+      <text x="60" y="58" text-anchor="middle" font-size="24" font-weight="700" fill="var(--text-primary)">${k.applied}/${k.proposals}</text>
+      <text x="60" y="76" text-anchor="middle" font-size="11" fill="var(--text-muted)">applied</text>
+    </svg>
+    <div class="big"><b>${k.applied} approved</b>, written and verified<br><b>${k.rejected} rejected</b>: ${esc(d.examples.find(e => e.status === 'rejected')?.decision_reason.split(':')[0] || '')}</div>`;
+
+  const conf = d.confidence;
+  document.getElementById('confidence').innerHTML =
+    `<div class="legend" style="margin:0">Match confidence: ${['high', 'medium', 'low'].filter(x => conf[x]).map(x => `<span><span class="pill ${x === 'low' ? 'low' : ''}">${x}</span> ${conf[x]}</span>`).join('')}</div>`;
+  document.getElementById('safety').innerHTML =
+    `The CRM went from <b>${k.crm_accounts_start}</b> to <b>${k.crm_accounts_end}</b> accounts: ${k.create_operations} create operations, ${k.accounts_created} new accounts, <b>${k.duplicate_creates} duplicates</b> across ${k.runs} runs.`;
+
+  document.getElementById('examples').innerHTML = d.examples.map(e => `
+    <article class="ex ${e.status}">
+      <div class="ex-head">
+        <h3>${esc(e.facility)}</h3>
+        <span class="pill kind">${esc(KIND[e.kind][0])}</span>
+        <span class="pill ${e.status}">${e.status === 'applied' ? 'Approved' : 'Rejected'}</span>
+        <span class="pill ${e.confidence === 'low' ? 'low' : ''}">${esc(e.confidence)} confidence</span>
+      </div>
+      <p class="summary">${esc(e.summary)}</p>
+      <table class="ba"><thead><tr><th>Field</th><th>CRM before</th><th>${e.status === 'rejected' ? 'Proposed' : 'After'}</th></tr></thead><tbody>
+        ${e.changes.map(c => `<tr><td>${esc(c.field)}</td><td class="before ${c.before === '—' ? 'empty' : ''}">${esc(c.before)}</td><td class="after">${esc(c.after)}</td></tr>`).join('')}
+      </tbody></table>
+      ${e.decision_reason ? `<div class="reason"><b>Why rejected:</b> ${esc(e.decision_reason)}</div>` : ''}
+      <ul class="evidence">${e.evidence.map(v => `<li>${esc(v)}</li>`).join('')}</ul>
+    </article>`).join('');
+
+  const runMax = Math.max(...d.runs.map(x => x.new + x.pending_refreshed + x.already_decided));
+  const h = n => (n / runMax * 140).toFixed(1) + 'px';
+  document.getElementById('runsChart').innerHTML = d.runs.map(x => {
+    const total = x.new + x.pending_refreshed + x.already_decided;
+    return `<div class="run-col" title="Run ${x.run}: ${x.new} new, ${x.pending_refreshed} waiting, ${x.already_decided} already decided">
+      <div class="val">${total}</div>
+      <div class="stack">
+        ${x.new ? `<div style="height:${h(x.new)};background:var(--series-1)"></div>` : ''}
+        ${x.pending_refreshed ? `<div style="height:${h(x.pending_refreshed)};background:var(--reference)"></div>` : ''}
+        ${x.already_decided ? `<div style="height:${h(x.already_decided)};background:var(--series-3)"></div>` : ''}
+      </div></div>`;
+  }).join('');
+  document.getElementById('runsX').innerHTML = d.runs.map(x => `<div><b>${x.run}</b><span>${fmtDate(x.started_at)}</span></div>`).join('');
+  document.getElementById('runsTable').innerHTML =
+    '<thead><tr><th>Run</th><th>Started (UTC)</th><th>New</th><th>Still waiting</th><th>Already decided</th></tr></thead><tbody>' +
+    d.runs.map(x => `<tr><td>${x.run}</td><td>${fmtTime(x.started_at)}</td><td>${x.new}</td><td>${x.pending_refreshed}</td><td>${x.already_decided}</td></tr>`).join('') + '</tbody>';
+
+  document.getElementById('queueSummary').textContent = `Show all ${d.queue.length} proposals`;
+  document.getElementById('queueTable').innerHTML =
+    '<thead><tr><th>Facility</th><th>Type</th><th>Confidence</th><th>Decision</th><th>Decided</th></tr></thead><tbody>' +
+    d.queue.map(q => `<tr><td>${esc(q.facility)}</td><td>${esc(KIND[q.kind][0])}</td><td><span class="pill ${q.confidence === 'low' ? 'low' : ''}">${esc(q.confidence)}</span></td><td><span class="pill ${q.status}">${q.status === 'applied' ? 'Approved' : 'Rejected'}</span></td><td>${q.decided_on ? fmtDate(q.decided_on) : ''}</td></tr>`).join('') + '</tbody>';
+}
+</script>
+</body>
+</html>

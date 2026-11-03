@@ -2,7 +2,7 @@
 
 *Automated CRM entity resolution with human-in-the-loop reconciliation.*
 
-> Developed as part of a technical take-home assessment for Clipboard Health, using a fictional senior living operator and a sandbox CRM environment.
+> Developed as part of a technical take-home assessment, using a fictional senior living operator and a sandbox CRM environment.
 
 **Demo (2.5 min):** reviewing proposals, approving a change of ownership, rejecting one, and checking the result in the CRM.
 

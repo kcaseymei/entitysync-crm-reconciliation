@@ -1,0 +1,560 @@
+{
+ "disclosure": "Built for a technical take-home assessment. The senior living operator, its website and the CRM are fictional sandbox data.",
+ "snapshot": {
+  "last_run_at": "2026-10-29T00:40:47+00:00",
+  "scraped_at": "2026-10-29T00:40:46+00:00"
+ },
+ "kpis": {
+  "crm_accounts_start": 121,
+  "crm_accounts_end": 127,
+  "facilities_on_website": 35,
+  "pages_crawled": 41,
+  "stated_counts": {
+   "homepage": 35,
+   "directory": 34
+  },
+  "proposals": 29,
+  "applied": 28,
+  "rejected": 1,
+  "applied_and_verified": 28,
+  "runs": 11,
+  "new_proposals_after_first_run": 0,
+  "create_operations": 6,
+  "accounts_created": 6,
+  "duplicate_creates": 0
+ },
+ "by_kind": [
+  {
+   "kind": "UPDATE",
+   "total": 9,
+   "applied": 8,
+   "rejected": 1,
+   "confidence": {
+    "high": 7,
+    "medium": 2
+   }
+  },
+  {
+   "kind": "REPARENT",
+   "total": 4,
+   "applied": 4,
+   "rejected": 0,
+   "confidence": {
+    "high": 3,
+    "low": 1
+   }
+  },
+  {
+   "kind": "CHOW",
+   "total": 2,
+   "applied": 2,
+   "rejected": 0,
+   "confidence": {
+    "high": 2
+   }
+  },
+  {
+   "kind": "DUPLICATE",
+   "total": 7,
+   "applied": 7,
+   "rejected": 0,
+   "confidence": {
+    "high": 5,
+    "low": 2
+   }
+  },
+  {
+   "kind": "CREATE",
+   "total": 4,
+   "applied": 4,
+   "rejected": 0,
+   "confidence": {
+    "high": 4
+   }
+  },
+  {
+   "kind": "NEEDS_REVIEW",
+   "total": 3,
+   "applied": 3,
+   "rejected": 0,
+   "confidence": {
+    "medium": 3
+   }
+  }
+ ],
+ "confidence": {
+  "high": 21,
+  "medium": 5,
+  "low": 3
+ },
+ "runs": [
+  {
+   "run": 1,
+   "started_at": "2026-10-27T22:59:36+00:00",
+   "new": 29,
+   "pending_refreshed": 0,
+   "already_decided": 0,
+   "superseded": 0
+  },
+  {
+   "run": 2,
+   "started_at": "2026-10-27T22:59:48+00:00",
+   "new": 0,
+   "pending_refreshed": 29,
+   "already_decided": 0,
+   "superseded": 0
+  },
+  {
+   "run": 3,
+   "started_at": "2026-10-28T17:31:36+00:00",
+   "new": 0,
+   "pending_refreshed": 29,
+   "already_decided": 0,
+   "superseded": 0
+  },
+  {
+   "run": 4,
+   "started_at": "2026-10-28T18:01:52+00:00",
+   "new": 0,
+   "pending_refreshed": 28,
+   "already_decided": 0,
+   "superseded": 0
+  },
+  {
+   "run": 5,
+   "started_at": "2026-10-28T18:34:35+00:00",
+   "new": 0,
+   "pending_refreshed": 25,
+   "already_decided": 0,
+   "superseded": 0
+  },
+  {
+   "run": 6,
+   "started_at": "2026-10-28T18:37:57+00:00",
+   "new": 0,
+   "pending_refreshed": 25,
+   "already_decided": 0,
+   "superseded": 0
+  },
+  {
+   "run": 7,
+   "started_at": "2026-10-28T18:41:56+00:00",
+   "new": 0,
+   "pending_refreshed": 25,
+   "already_decided": 0,
+   "superseded": 0
+  },
+  {
+   "run": 8,
+   "started_at": "2026-10-28T18:57:04+00:00",
+   "new": 0,
+   "pending_refreshed": 25,
+   "already_decided": 0,
+   "superseded": 0
+  },
+  {
+   "run": 9,
+   "started_at": "2026-10-28T19:24:38+00:00",
+   "new": 0,
+   "pending_refreshed": 25,
+   "already_decided": 0,
+   "superseded": 0
+  },
+  {
+   "run": 10,
+   "started_at": "2026-10-28T20:06:05+00:00",
+   "new": 0,
+   "pending_refreshed": 6,
+   "already_decided": 0,
+   "superseded": 0
+  },
+  {
+   "run": 11,
+   "started_at": "2026-10-29T00:40:47+00:00",
+   "new": 0,
+   "pending_refreshed": 0,
+   "already_decided": 1,
+   "superseded": 0
+  }
+ ],
+ "queue": [
+  {
+   "facility": "Bellhaven Healthcare Centre of Ashland",
+   "kind": "UPDATE",
+   "confidence": "high",
+   "status": "applied",
+   "decided_on": "2026-10-28"
+  },
+  {
+   "facility": "Bellhaven Rehabilitation & Nursing of Grove City",
+   "kind": "UPDATE",
+   "confidence": "high",
+   "status": "applied",
+   "decided_on": "2026-10-28"
+  },
+  {
+   "facility": "Bellhaven Willow Creek",
+   "kind": "UPDATE",
+   "confidence": "high",
+   "status": "applied",
+   "decided_on": "2026-10-28"
+  },
+  {
+   "facility": "Bellhaven at Sycamore Ridge",
+   "kind": "UPDATE",
+   "confidence": "high",
+   "status": "applied",
+   "decided_on": "2026-10-28"
+  },
+  {
+   "facility": "Bellhaven of Ashtabula",
+   "kind": "UPDATE",
+   "confidence": "medium",
+   "status": "rejected",
+   "decided_on": "2026-10-29"
+  },
+  {
+   "facility": "Bellhaven of Chagrin Falls",
+   "kind": "UPDATE",
+   "confidence": "high",
+   "status": "applied",
+   "decided_on": "2026-10-28"
+  },
+  {
+   "facility": "Bellhaven of Chesterton",
+   "kind": "UPDATE",
+   "confidence": "high",
+   "status": "applied",
+   "decided_on": "2026-10-28"
+  },
+  {
+   "facility": "Bellhaven of Portsmouth",
+   "kind": "UPDATE",
+   "confidence": "medium",
+   "status": "applied",
+   "decided_on": "2026-10-28"
+  },
+  {
+   "facility": "The Arbors at Bellhaven - Dayton",
+   "kind": "UPDATE",
+   "confidence": "high",
+   "status": "applied",
+   "decided_on": "2026-10-28"
+  },
+  {
+   "facility": "Bellhaven Crossings of Lima",
+   "kind": "REPARENT",
+   "confidence": "high",
+   "status": "applied",
+   "decided_on": "2026-10-28"
+  },
+  {
+   "facility": "Bellhaven Meadows of Findlay",
+   "kind": "REPARENT",
+   "confidence": "high",
+   "status": "applied",
+   "decided_on": "2026-10-28"
+  },
+  {
+   "facility": "Bellhaven of Kettering",
+   "kind": "REPARENT",
+   "confidence": "low",
+   "status": "applied",
+   "decided_on": "2026-10-28"
+  },
+  {
+   "facility": "Bellhaven of Zanesville",
+   "kind": "REPARENT",
+   "confidence": "high",
+   "status": "applied",
+   "decided_on": "2026-10-28"
+  },
+  {
+   "facility": "Bellhaven of Marietta",
+   "kind": "CHOW",
+   "confidence": "high",
+   "status": "applied",
+   "decided_on": "2026-10-28"
+  },
+  {
+   "facility": "Bellhaven of Tiffin",
+   "kind": "CHOW",
+   "confidence": "high",
+   "status": "applied",
+   "decided_on": "2026-10-28"
+  },
+  {
+   "facility": "Bellhaven of Owosso",
+   "kind": "DUPLICATE",
+   "confidence": "low",
+   "status": "applied",
+   "decided_on": "2026-10-28"
+  },
+  {
+   "facility": "Cedar Trail of Monroe",
+   "kind": "DUPLICATE",
+   "confidence": "high",
+   "status": "applied",
+   "decided_on": "2026-10-28"
+  },
+  {
+   "facility": "Harborview Nursing & Rehab of Port Clinton",
+   "kind": "DUPLICATE",
+   "confidence": "high",
+   "status": "applied",
+   "decided_on": "2026-10-28"
+  },
+  {
+   "facility": "Harborview Shores of Erie",
+   "kind": "DUPLICATE",
+   "confidence": "high",
+   "status": "applied",
+   "decided_on": "2026-10-28"
+  },
+  {
+   "facility": "Kettering Nursing & Rehabilitation",
+   "kind": "DUPLICATE",
+   "confidence": "low",
+   "status": "applied",
+   "decided_on": "2026-10-28"
+  },
+  {
+   "facility": "Kettering Senior Campus",
+   "kind": "DUPLICATE",
+   "confidence": "high",
+   "status": "applied",
+   "decided_on": "2026-10-29"
+  },
+  {
+   "facility": "Monroe Gardens Care Center",
+   "kind": "DUPLICATE",
+   "confidence": "high",
+   "status": "applied",
+   "decided_on": "2026-10-28"
+  },
+  {
+   "facility": "Amberly Manor",
+   "kind": "CREATE",
+   "confidence": "high",
+   "status": "applied",
+   "decided_on": "2026-10-28"
+  },
+  {
+   "facility": "Bellhaven at Union Square",
+   "kind": "CREATE",
+   "confidence": "high",
+   "status": "applied",
+   "decided_on": "2026-10-29"
+  },
+  {
+   "facility": "Bellhaven of Batavia",
+   "kind": "CREATE",
+   "confidence": "high",
+   "status": "applied",
+   "decided_on": "2026-10-28"
+  },
+  {
+   "facility": "Bellhaven of Carlisle",
+   "kind": "CREATE",
+   "confidence": "high",
+   "status": "applied",
+   "decided_on": "2026-10-28"
+  },
+  {
+   "facility": "Bellhaven Care Center of Alliance",
+   "kind": "NEEDS_REVIEW",
+   "confidence": "medium",
+   "status": "applied",
+   "decided_on": "2026-10-28"
+  },
+  {
+   "facility": "Bellhaven of Coldwater",
+   "kind": "NEEDS_REVIEW",
+   "confidence": "medium",
+   "status": "applied",
+   "decided_on": "2026-10-28"
+  },
+  {
+   "facility": "Bellhaven of Sandusky",
+   "kind": "NEEDS_REVIEW",
+   "confidence": "medium",
+   "status": "applied",
+   "decided_on": "2026-10-29"
+  }
+ ],
+ "examples": [
+  {
+   "facility": "Bellhaven Willow Creek",
+   "kind": "UPDATE",
+   "confidence": "high",
+   "status": "applied",
+   "summary": "Rename 'Sunny Acres Retirement Home' to 'Bellhaven Willow Creek'.",
+   "changes": [
+    {
+     "field": "Name",
+     "before": "Sunny Acres Retirement Home",
+     "after": "Bellhaven Willow Creek"
+    }
+   ],
+   "evidence": [
+    "street + ZIP match: '8060 willow creek ln', 49024",
+    "name similarity 33/100: website 'Bellhaven Willow Creek' vs CRM 'Sunny Acres Retirement Home'"
+   ],
+   "decision_reason": ""
+  },
+  {
+   "facility": "Bellhaven Crossings of Lima",
+   "kind": "REPARENT",
+   "confidence": "high",
+   "status": "applied",
+   "summary": "Move from Harborview Care Group to Bellhaven Senior Living.",
+   "changes": [
+    {
+     "field": "Parent",
+     "before": "Harborview Care Group",
+     "after": "Bellhaven Senior Living"
+    }
+   ],
+   "evidence": [
+    "street + ZIP match: '3115 n cole st', 45801",
+    "name similarity 100/100: website 'Bellhaven Crossings of Lima' vs CRM 'Bellhaven Crossings of Lima'",
+    "lifetime_revenue=47,000, outstanding_ar=0 → direct re-parent allowed"
+   ],
+   "decision_reason": ""
+  },
+  {
+   "facility": "Bellhaven of Tiffin",
+   "kind": "CHOW",
+   "confidence": "high",
+   "status": "applied",
+   "summary": "Owner changed from Cedar Trail Communities to Bellhaven Senior Living. The old account has billing history and open AR, so it stays exactly as it is; a new account is created under the new owner and the old one points to it.",
+   "changes": [
+    {
+     "field": "Old account",
+     "before": "Under Cedar Trail Communities",
+     "after": "Kept unchanged, now points to the new account"
+    },
+    {
+     "field": "New account",
+     "before": "—",
+     "after": "Created under Bellhaven Senior Living"
+    }
+   ],
+   "evidence": [
+    "street + ZIP match: '45 st lawrence dr', 44883",
+    "name similarity 100/100: website 'Bellhaven of Tiffin' vs CRM 'Bellhaven of Tiffin'",
+    "lifetime_revenue=84,000, outstanding_ar=12,400 → CHOW required: billing history AND open AR"
+   ],
+   "decision_reason": ""
+  },
+  {
+   "facility": "Kettering Nursing & Rehabilitation",
+   "kind": "DUPLICATE",
+   "confidence": "low",
+   "status": "applied",
+   "summary": "Same building as 'Kettering Care Centre', which is kept (decided by: name similarity to the website (60 vs 58); tied on: billing history, already under the correct parent). This copy becomes Inactive and points to the kept one. The kept account is brought in line with the website ('Bellhaven of Kettering') by its own proposal if needed.",
+   "changes": [
+    {
+     "field": "Status",
+     "before": "Active",
+     "after": "Inactive"
+    },
+    {
+     "field": "Duplicate of",
+     "before": "—",
+     "after": "Kettering Care Centre"
+    }
+   ],
+   "evidence": [
+    "same facility as 'Kettering Care Centre'",
+    "street + ZIP match: '3313 wilmington pike', 45429",
+    "name similarity 48/100: website 'Bellhaven of Kettering' vs CRM 'Kettering Nursing & Rehabilitation'"
+   ],
+   "decision_reason": ""
+  },
+  {
+   "facility": "Amberly Manor",
+   "kind": "CREATE",
+   "confidence": "high",
+   "status": "applied",
+   "summary": "Listed on the website in Hudson, OH but has no CRM account. Create it under Bellhaven Senior Living.",
+   "changes": [
+    {
+     "field": "Name",
+     "before": "—",
+     "after": "Amberly Manor"
+    },
+    {
+     "field": "Parent",
+     "before": "—",
+     "after": "Bellhaven Senior Living"
+    },
+    {
+     "field": "Billing street",
+     "before": "—",
+     "after": "4390 Darrow Rd"
+    },
+    {
+     "field": "ZIP",
+     "before": "—",
+     "after": "44236"
+    },
+    {
+     "field": "City",
+     "before": "—",
+     "after": "Hudson"
+    },
+    {
+     "field": "Status",
+     "before": "—",
+     "after": "Active"
+    }
+   ],
+   "evidence": [
+    "listed on the operator's website",
+    "no CRM account at this street + ZIP, street + city, or with this exact name in this city"
+   ],
+   "decision_reason": ""
+  },
+  {
+   "facility": "Bellhaven of Sandusky",
+   "kind": "NEEDS_REVIEW",
+   "confidence": "medium",
+   "status": "applied",
+   "summary": "Under Bellhaven Senior Living in the CRM but not listed on its website. Set status to Needs Review; the parent is not changed and the account is not inactivated on absence alone.",
+   "changes": [
+    {
+     "field": "Status",
+     "before": "Active",
+     "after": "Needs Review"
+    }
+   ],
+   "evidence": [
+    "no website location matches this account's address or name",
+    "absence from the website alone does not prove a sale or closure",
+    "lifetime_revenue=130,000, outstanding_ar=5,200 → flag only; no parent change"
+   ],
+   "decision_reason": ""
+  },
+  {
+   "facility": "Bellhaven of Ashtabula",
+   "kind": "UPDATE",
+   "confidence": "medium",
+   "status": "rejected",
+   "summary": "Fix street.",
+   "changes": [
+    {
+     "field": "Billing street",
+     "before": "PO Box 517",
+     "after": "3156 W Prospect Rd"
+    }
+   ],
+   "evidence": [
+    "name + city match in Ashtabula, OH",
+    "address differs: CRM 'PO Box 517' vs website '3156 W Prospect Rd'",
+    "name similarity 100/100: website 'Bellhaven of Ashtabula' vs CRM 'Bellhaven of Ashtabula'"
+   ],
+   "decision_reason": "PO Box may be correct: the billing address can differ from the physical address on the website. Needs investigation with billing before changing."
+  }
+ ]
+}
