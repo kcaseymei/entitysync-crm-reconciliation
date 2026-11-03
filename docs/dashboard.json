@@ -556,5 +556,133 @@
    ],
    "decision_reason": "PO Box may be correct: the billing address can differ from the physical address on the website. Needs investigation with billing before changing."
   }
- ]
+ ],
+ "impact": {
+  "wrong_parent_accounts": 6,
+  "wrong_parent_with_billing": 4,
+  "wrong_parent_revenue": 204250,
+  "wrong_parent_ar": 16200,
+  "not_on_website_accounts": 3,
+  "not_on_website_revenue": 130000,
+  "not_on_website_ar": 5200
+ },
+ "ownership": [
+  {
+   "facility": "Bellhaven of Tiffin",
+   "from_parent": "Cedar Trail Communities",
+   "lifetime_revenue": 84000,
+   "outstanding_ar": 12400,
+   "kind": "CHOW"
+  },
+  {
+   "facility": "Bellhaven of Marietta",
+   "from_parent": "Cedar Trail Communities",
+   "lifetime_revenue": 51250,
+   "outstanding_ar": 3800,
+   "kind": "CHOW"
+  },
+  {
+   "facility": "Bellhaven Crossings of Lima",
+   "from_parent": "Harborview Care Group",
+   "lifetime_revenue": 47000,
+   "outstanding_ar": 0,
+   "kind": "REPARENT"
+  },
+  {
+   "facility": "Bellhaven Meadows of Findlay",
+   "from_parent": "(no parent)",
+   "lifetime_revenue": 22000,
+   "outstanding_ar": 0,
+   "kind": "REPARENT"
+  },
+  {
+   "facility": "Bellhaven of Kettering",
+   "from_parent": "Harborview Care Group",
+   "lifetime_revenue": 0,
+   "outstanding_ar": 0,
+   "kind": "REPARENT"
+  },
+  {
+   "facility": "Bellhaven of Zanesville",
+   "from_parent": "Cedar Trail Communities",
+   "lifetime_revenue": 0,
+   "outstanding_ar": 0,
+   "kind": "REPARENT"
+  }
+ ],
+ "data_quality": [
+  {
+   "count": 1,
+   "finding": "facility missing from the website's own directory",
+   "detail": "Directory lists 34, homepage says 35; the last one is linked only from a news notice, so the scraper crawls the whole site."
+  },
+  {
+   "count": 7,
+   "finding": "duplicate accounts for 5 buildings",
+   "detail": "One survivor kept per building, chosen rule by rule; billing history wins first."
+  },
+  {
+   "count": 9,
+   "finding": "accounts still under an old or misspelled name",
+   "detail": "Matched by street address, so a rebrand does not hide the account."
+  },
+  {
+   "count": 2,
+   "finding": "address mismatches (ZIP typo, PO Box)",
+   "detail": "The ZIP fix was approved; the PO Box change was rejected as a likely billing address."
+  }
+ ],
+ "matching": {
+  "tiers": [
+   {
+    "tier": "street + ZIP",
+    "proposals": 20
+   },
+   {
+    "tier": "street + city",
+    "proposals": 1
+   },
+   {
+    "tier": "name + city",
+    "proposals": 1
+   },
+   {
+    "tier": "no match",
+    "proposals": 7
+   }
+  ],
+  "name_similarity": [
+   {
+    "bucket": "Under 50",
+    "proposals": 4
+   },
+   {
+    "bucket": "50–69",
+    "proposals": 7
+   },
+   {
+    "bucket": "70–99",
+    "proposals": 1
+   },
+   {
+    "bucket": "Exact (100)",
+    "proposals": 10
+   }
+  ],
+  "matched": 22,
+  "matched_below_70": 11
+ },
+ "tests": {
+  "total": 96,
+  "per_file": {
+   "test_app.py": 16,
+   "test_applier.py": 11,
+   "test_chow.py": 12,
+   "test_crm_client.py": 10,
+   "test_idempotency.py": 7,
+   "test_matching.py": 23,
+   "test_scraper.py": 11,
+   "test_verify.py": 6
+  }
+ }
 }

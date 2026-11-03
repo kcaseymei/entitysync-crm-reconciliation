@@ -14,6 +14,8 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+import subprocess
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -80,6 +82,110 @@ def before_after(kind: str, payload: dict) -> list[dict]:
                 b, a = parent(b) if b != "—" else b, parent(a)
             rows.append({"field": label, "before": b, "after": a})
     return rows
+
+
+def subject_id(p: dict) -> str:
+    return p["subject"].split(":", 1)[1] if p["subject"].startswith("account:") else ""
+
+
+def subject_evidence(p: dict, payload: dict, pattern: str) -> re.Match | None:
+    """First evidence line matching pattern, preferring lines about the subject account."""
+    lines = payload.get("evidence", [])
+    sid = subject_id(p)
+    own = [e for e in lines if sid and e.startswith(f"[{sid}]")]
+    for e in own + lines:
+        m = re.search(pattern, e)
+        if m:
+            return m
+    return None
+
+
+def matching(proposals: list[dict]) -> dict:
+    tiers, similarity = Counter(), []
+    for p in proposals:
+        payload = json.loads(p["payload"])
+        tier = subject_evidence(p, payload, r"(street \+ ZIP|street \+ city|name \+ city) match")
+        tiers[tier.group(1) if tier else "no match"] += 1
+        sim = subject_evidence(p, payload, r"name similarity (\d+)/100")
+        if tier and sim:
+            similarity.append(int(sim.group(1)))
+    buckets = [("Under 50", 0, 49), ("50–69", 50, 69), ("70–99", 70, 99), ("Exact (100)", 100, 100)]
+    return {
+        "tiers": [{"tier": t, "proposals": tiers[t]}
+                  for t in ("street + ZIP", "street + city", "name + city", "no match")],
+        "name_similarity": [{"bucket": b, "proposals": sum(lo <= s <= hi for s in similarity)}
+                            for b, lo, hi in buckets],
+        "matched": len(similarity),
+        "matched_below_70": sum(s < 70 for s in similarity),
+    }
+
+
+def ownership_decisions(proposals: list[dict]) -> list[dict]:
+    """Every proposal that moves an account to a new parent, with the money that decided how."""
+    rows = []
+    for p in proposals:
+        if p["kind"] not in ("REPARENT", "CHOW"):
+            continue
+        payload = json.loads(p["payload"])
+        snap = payload["snapshots"].get(subject_id(p)) or next(iter(payload["snapshots"].values()))
+        rows.append({
+            "facility": snap["name"] if p["kind"] == "CHOW" else p["title"].split(" · ", 1)[1],
+            "from_parent": parent(snap["parent_name"]),
+            "lifetime_revenue": snap["lifetime_revenue"],
+            "outstanding_ar": snap["outstanding_ar"],
+            "kind": p["kind"],
+        })
+    return sorted(rows, key=lambda r: (-r["outstanding_ar"], -r["lifetime_revenue"]))
+
+
+def business_impact(proposals: list[dict]) -> dict:
+    moved = ownership_decisions(proposals)
+    flagged = []
+    for p in proposals:
+        if p["kind"] == "NEEDS_REVIEW":
+            snap = next(iter(json.loads(p["payload"])["snapshots"].values()))
+            flagged.append(snap)
+    return {
+        "wrong_parent_accounts": len(moved),
+        "wrong_parent_with_billing": sum(r["lifetime_revenue"] > 0 for r in moved),
+        "wrong_parent_revenue": sum(r["lifetime_revenue"] for r in moved),
+        "wrong_parent_ar": sum(r["outstanding_ar"] for r in moved),
+        "not_on_website_accounts": len(flagged),
+        "not_on_website_revenue": sum(s["lifetime_revenue"] for s in flagged),
+        "not_on_website_ar": sum(s["outstanding_ar"] for s in flagged),
+    }
+
+
+def data_quality(proposals: list[dict], scrape: dict) -> list[dict]:
+    payloads = [(p, json.loads(p["payload"])) for p in proposals]
+    dups = [pl for p, pl in payloads if p["kind"] == "DUPLICATE"]
+    buildings = {pl["operations"][0]["fields"]["duplicate_of_account"] for pl in dups}
+    renamed = sum(p["kind"] in ("UPDATE", "REPARENT") and "name" in pl["after"] for p, pl in payloads)
+    address = sum(any(re.match(r"(\[\w+\] )?(ZIP|address) differs", e) for e in pl["evidence"])
+                  for _, pl in payloads)
+    stated = scrape["stated_counts"]
+    found = scrape["locations"] if isinstance(scrape["locations"], int) else len(scrape["locations"])
+    return [
+        {"count": found - stated["directory"], "finding": "facility missing from the website's own directory",
+         "detail": f"Directory lists {stated['directory']}, homepage says {stated['homepage']}; "
+                   "the last one is linked only from a news notice, so the scraper crawls the whole site."},
+        {"count": len(dups), "finding": f"duplicate accounts for {len(buildings)} buildings",
+         "detail": "One survivor kept per building, chosen rule by rule; billing history wins first."},
+        {"count": renamed, "finding": "accounts still under an old or misspelled name",
+         "detail": "Matched by street address, so a rebrand does not hide the account."},
+        {"count": address, "finding": "address mismatches (ZIP typo, PO Box)",
+         "detail": "The ZIP fix was approved; the PO Box change was rejected as a likely billing address."},
+    ]
+
+
+def test_suite() -> dict:
+    python = Path(".venv/bin/python")
+    out = subprocess.run([str(python) if python.exists() else sys.executable,
+                          "-m", "pytest", "--collect-only", "-q"],
+                         capture_output=True, text=True, check=True).stdout
+    per_file = Counter(line.split("::", 1)[0].removeprefix("tests/")
+                       for line in out.splitlines() if "::" in line)
+    return {"total": sum(per_file.values()), "per_file": dict(per_file)}
 
 
 def main() -> None:
@@ -169,6 +275,11 @@ def main() -> None:
         "runs": run_rows,
         "queue": queue,
         "examples": examples,
+        "impact": business_impact(proposals),
+        "ownership": ownership_decisions(proposals),
+        "data_quality": data_quality(proposals, scrape),
+        "matching": matching(proposals),
+        "tests": test_suite(),
     }
 
     text = json.dumps(data, indent=1, ensure_ascii=False)

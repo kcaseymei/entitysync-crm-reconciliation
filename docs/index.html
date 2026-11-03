@@ -197,10 +197,36 @@ footer p { margin: 4px 0; }
 .theme-toggle svg { width: 18px; height: 18px; }
 .err { color: var(--bad); }
 
+.view-head { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--border); }
+.view-head h2 { font-size: 24px; }
+.impact { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.impact .kpi .value { font-size: 26px; }
+.rule { display: inline-block; font-size: 13.5px; background: var(--accent-soft); border-radius: 8px; padding: 6px 10px; margin-bottom: 12px; }
+td.num { text-align: right; white-space: nowrap; }
+.check { font-weight: 600; }
+.check.yes { color: var(--good); }
+.check.no { color: var(--text-muted); }
+.tests-note { font-size: 12.5px; color: var(--text-muted); margin-top: 10px; }
+.findings { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.finding { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: start; background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+.finding .count { font-size: 28px; font-weight: 700; line-height: 1; color: var(--series-1); text-align: center; font-variant-numeric: tabular-nums; }
+.finding b { display: block; font-size: 14px; }
+.finding span { font-size: 13px; color: var(--text-secondary); }
+.mini-title { font-size: 14px; font-weight: 600; margin: 0 0 10px; }
+.guards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.guard { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+.guard h3 { font-size: 14.5px; margin: 0; }
+.guard p { font-size: 13px; color: var(--text-secondary); margin: 0; flex: 1; }
+.guard .tests { font-size: 12px; color: var(--good); font-weight: 600; }
+.ci { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; font-size: 13.5px; color: var(--text-secondary); margin-top: 14px; }
+.ci img { height: 20px; display: block; }
+
 @media (max-width: 900px) {
   .pipeline { grid-template-columns: repeat(3, 1fr); }
   .step:nth-child(3)::after { display: none; }
   .grid2 { grid-template-columns: 1fr; }
+  .guards { grid-template-columns: repeat(2, 1fr); }
+  .findings { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
   .pipeline { grid-template-columns: 1fr; }
@@ -210,6 +236,11 @@ footer p { margin: 4px 0; }
   .kpis { grid-template-columns: repeat(2, 1fr); }
   .kpi .value { font-size: 26px; }
   .runs-x span { display: none; }
+  .impact, .guards { grid-template-columns: 1fr; }
+  #ownershipTable { min-width: 0; font-size: 12.5px; }
+  #ownershipTable td, #ownershipTable th { padding: 7px 5px; }
+  #ownershipTable .pill { white-space: normal; display: inline-block; border-radius: 8px; }
+  #ownershipTable th:nth-child(2), #ownershipTable td:nth-child(2) { display: none; }
 }
 </style>
 </head>
@@ -248,6 +279,27 @@ footer p { margin: 4px 0; }
     </div>
   </section>
 
+  <section class="view-head">
+    <div class="eyebrow">Business view</div>
+    <h2>Why it matters</h2>
+    <p class="sub">A facility under the wrong parent means its revenue and receivables roll up to the wrong customer.</p>
+    <div class="impact" id="impact"></div>
+  </section>
+
+  <section class="card">
+    <h2>Change of ownership: one rule, applied to every move</h2>
+    <p class="sub">When a facility changed owner, the open balance decides how the CRM is fixed.</p>
+    <div class="rule" id="chowRule"></div>
+    <div class="table-scroll"><table class="data" id="ownershipTable"></table></div>
+    <p class="tests-note" id="chowTests"></p>
+  </section>
+
+  <section>
+    <h2>Data quality findings</h2>
+    <p class="sub">What the first run found in the CRM and on the website.</p>
+    <div class="findings" id="findings"></div>
+  </section>
+
   <section class="grid2">
     <div class="card">
       <h2>What the CRM got wrong</h2>
@@ -270,6 +322,35 @@ footer p { margin: 4px 0; }
     <h2>Before and after</h2>
     <p class="sub">One proposal of each type, as the reviewer saw it, plus the one that was rejected.</p>
     <div class="examples" id="examples"></div>
+  </section>
+
+  <section class="view-head">
+    <div class="eyebrow">Engineering view</div>
+    <h2>Matching by address, not by name</h2>
+    <p class="sub" id="matchSub"></p>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <p class="mini-title">How each proposal was matched</p>
+      <div class="bars" id="tiers"></div>
+    </div>
+    <div class="card">
+      <p class="mini-title">Name similarity of matched accounts (website vs CRM)</p>
+      <div class="bars" id="similarity"></div>
+      <p class="tests-note" id="matchTests"></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Safe to run every day</h2>
+    <p class="sub">Each guarantee is backed by automated tests against a fake CRM and a fake website (no network).</p>
+    <div class="guards" id="guards"></div>
+    <div class="ci">
+      <a href="https://github.com/kcaseymei/entitysync-crm-reconciliation/actions/workflows/tests.yml" target="_blank" rel="noopener"><img src="https://github.com/kcaseymei/entitysync-crm-reconciliation/actions/workflows/tests.yml/badge.svg" alt="Tests workflow status"></a>
+      <span id="testTotal"></span>
+      <span>Daily job: cron at 06:00, with a GitHub Actions alternative. It only proposes; it never approves or writes.</span>
+    </div>
   </section>
 
   <section class="card">
@@ -410,6 +491,64 @@ function render(d) {
   document.getElementById('queueTable').innerHTML =
     '<thead><tr><th>Facility</th><th>Type</th><th>Confidence</th><th>Decision</th><th>Decided</th></tr></thead><tbody>' +
     d.queue.map(q => `<tr><td>${esc(q.facility)}</td><td>${esc(KIND[q.kind][0])}</td><td><span class="pill ${q.confidence === 'low' ? 'low' : ''}">${esc(q.confidence)}</span></td><td><span class="pill ${q.status}">${q.status === 'applied' ? 'Approved' : 'Rejected'}</span></td><td>${q.decided_on ? fmtDate(q.decided_on) : ''}</td></tr>`).join('') + '</tbody>';
+
+  renderBusiness(d);
+  renderEngineering(d);
+}
+
+const money = n => n >= 1000 ? '$' + (n / 1000).toLocaleString('en-US', { maximumFractionDigits: 1 }) + 'k' : '$' + n.toLocaleString('en-US');
+const tests = (d, file) => d.tests.per_file[file] || 0;
+
+function renderBusiness(d) {
+  const m = d.impact;
+  document.getElementById('impact').innerHTML = [
+    ['Revenue under the wrong or no parent', money(m.wrong_parent_revenue), `on ${m.wrong_parent_with_billing} of ${m.wrong_parent_accounts} facilities that had changed owner, plus ${money(m.wrong_parent_ar)} open AR`],
+    ['Accounts moved to the right parent', m.wrong_parent_accounts, 'billing history kept intact on every move'],
+    ['Revenue flagged, not deleted', money(m.not_on_website_revenue), `${m.not_on_website_accounts} accounts missing from the website set to Needs Review; absence alone is not proof of a sale`],
+  ].map(([l, v, n]) => `<div class="kpi"><div class="label">${esc(l)}</div><div class="value">${v}</div><div class="note">${esc(n)}</div></div>`).join('');
+
+  document.getElementById('chowRule').innerHTML =
+    '<b>Rule:</b> lifetime revenue &gt; 0 <b>and</b> open AR &gt; 0 → keep the old account untouched for billing, create a new one under the new owner and link them. Otherwise move the account directly.';
+  const yes = v => `<span class="check ${v > 0 ? 'yes' : 'no'}">${v > 0 ? '✓' : '–'}</span>`;
+  document.getElementById('ownershipTable').innerHTML =
+    '<thead><tr><th>Facility</th><th>Previous parent</th><th class="num">Lifetime revenue</th><th class="num">Open AR</th><th>Outcome</th></tr></thead><tbody>' +
+    d.ownership.map(r => `<tr><td>${esc(r.facility)}</td><td>${esc(r.from_parent)}</td>
+      <td class="num">${money(r.lifetime_revenue)} ${yes(r.lifetime_revenue)}</td><td class="num">${money(r.outstanding_ar)} ${yes(r.outstanding_ar)}</td>
+      <td><span class="pill ${r.kind === 'CHOW' ? 'kind' : ''}">${r.kind === 'CHOW' ? 'New account, old one kept' : 'Moved directly'}</span></td></tr>`).join('') + '</tbody>';
+  document.getElementById('chowTests').textContent =
+    `${tests(d, 'test_chow.py')} automated tests cover this rule, including all four revenue/AR boundary cases; changing AND to OR makes them fail.`;
+
+  document.getElementById('findings').innerHTML = d.data_quality.map(f =>
+    `<div class="finding"><div class="count">${f.count}</div><div><b>${esc(f.finding)}</b><span>${esc(f.detail)}</span></div></div>`).join('');
+}
+
+function renderEngineering(d) {
+  const mt = d.matching;
+  document.getElementById('matchSub').textContent =
+    `Names change when a facility is sold or rebranded; the building does not move. ${mt.matched_below_70} of ${mt.matched} matched proposals had a name similarity below 70/100, so a name-based matcher would likely have missed them.`;
+  const bars = (rows, key, label, color) => {
+    const max = Math.max(...rows.map(r => r.proposals), 1);
+    return rows.map(r => `<div class="bar-row"><div class="name"><b>${esc(label(r[key]))}</b></div>
+      <div class="track"><div class="seg" style="width:${(r.proposals / max * 100).toFixed(1)}%;background:${color(r[key])}"></div></div>
+      <div class="n">${r.proposals}</div></div>`).join('');
+  };
+  const tierLabel = { 'street + ZIP': 'Street + ZIP', 'street + city': 'Street + city', 'name + city': 'Exact name, same city', 'no match': 'No match (create or flag)' };
+  document.getElementById('tiers').innerHTML = bars(mt.tiers, 'tier', t => tierLabel[t] || t,
+    t => t === 'no match' ? 'var(--reference)' : 'var(--series-1)');
+  document.getElementById('similarity').innerHTML = bars(mt.name_similarity, 'bucket', b => b,
+    b => b.startsWith('Under') || b.startsWith('50') ? 'var(--series-2)' : 'var(--series-1)');
+  document.getElementById('matchTests').textContent =
+    `Orange: matches a name-based approach would struggle with. ${tests(d, 'test_matching.py')} tests cover the match tiers, including "same name, different city is never a match".`;
+
+  const guards = [
+    ['Read-only by default', 'The CRM client refuses writes unless built by the Approve button. Viewing or rejecting a proposal never writes to the CRM.', ['test_crm_client.py', 'test_app.py']],
+    ['Never creates twice', 'Each create gets a deterministic key, checked in the ledger and in the CRM before any POST. A crash mid-change resumes without a second account.', ['test_idempotency.py']],
+    ['Re-checks before writing', 'If revenue, AR, parent or status changed since review, the proposal goes stale and nothing is written.', ['test_applier.py']],
+    ['Verifies after writing', 'Every written value is read back, and fields that must not change are checked unchanged.', ['test_verify.py']],
+  ];
+  document.getElementById('guards').innerHTML = guards.map(([h, p, files]) =>
+    `<div class="guard"><h3>${esc(h)}</h3><p>${esc(p)}</p><div class="tests">${files.map(f => `${tests(d, f)} tests in ${f}`).join(' · ')}</div></div>`).join('');
+  document.getElementById('testTotal').innerHTML = `<b>${d.tests.total}</b> tests in total, run on every push.`;
 }
 </script>
 </body>
