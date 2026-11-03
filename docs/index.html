@@ -217,6 +217,8 @@ td.num { text-align: right; white-space: nowrap; }
 .guard { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
 .guard h3 { font-size: 14.5px; margin: 0; }
 .guard p { font-size: 13px; color: var(--text-secondary); margin: 0; flex: 1; }
+.guard .why { font-size: 13px; color: var(--text-primary); background: var(--surface-2); border-radius: 8px; padding: 8px 10px; }
+.guard .why b { display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); margin-bottom: 2px; }
 .guard .tests { font-size: 12px; color: var(--good); font-weight: 600; }
 .ci { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; font-size: 13.5px; color: var(--text-secondary); margin-top: 14px; }
 .ci img { height: 20px; display: block; }
@@ -541,13 +543,13 @@ function renderEngineering(d) {
     `Orange: matches a name-based approach would struggle with. ${tests(d, 'test_matching.py')} tests cover the match tiers, including "same name, different city is never a match".`;
 
   const guards = [
-    ['Read-only by default', 'The CRM client refuses writes unless built by the Approve button. Viewing or rejecting a proposal never writes to the CRM.', ['test_crm_client.py', 'test_app.py']],
-    ['Never creates twice', 'Each create gets a deterministic key, checked in the ledger and in the CRM before any POST. A crash mid-change resumes without a second account.', ['test_idempotency.py']],
-    ['Re-checks before writing', 'If revenue, AR, parent or status changed since review, the proposal goes stale and nothing is written.', ['test_applier.py']],
-    ['Verifies after writing', 'Every written value is read back, and fields that must not change are checked unchanged.', ['test_verify.py']],
+    ['Read-only by default', 'The CRM client refuses writes unless built by the Approve button. Viewing or rejecting a proposal never writes to the CRM.', ['test_crm_client.py', 'test_app.py'], 'No change reaches billing or account ownership until a person has checked the evidence.'],
+    ['Never creates twice', 'Each create gets a deterministic key, checked in the ledger and in the CRM before any POST. A crash mid-change resumes without a second account.', ['test_idempotency.py'], 'A duplicate account splits one facility\'s revenue and AR across two records, so reports and collections go wrong.'],
+    ['Re-checks before writing', 'If revenue, AR, parent or status changed since review, the proposal goes stale and nothing is written.', ['test_applier.py'], 'If an open balance appears after review, a simple move would carry that AR to the new owner; the change stops instead.'],
+    ['Verifies after writing', 'Every written value is read back, and fields that must not change are checked unchanged.', ['test_verify.py'], 'Every change is confirmed in the CRM, so finance and sales can trust it without re-checking by hand.'],
   ];
-  document.getElementById('guards').innerHTML = guards.map(([h, p, files]) =>
-    `<div class="guard"><h3>${esc(h)}</h3><p>${esc(p)}</p><div class="tests">${files.map(f => `${tests(d, f)} tests in ${f}`).join(' · ')}</div></div>`).join('');
+  document.getElementById('guards').innerHTML = guards.map(([h, p, files, why]) =>
+    `<div class="guard"><h3>${esc(h)}</h3><p>${esc(p)}</p><div class="why"><b>Why it matters</b>${esc(why)}</div><div class="tests">${files.map(f => `${tests(d, f)} tests in ${f}`).join(' · ')}</div></div>`).join('');
   document.getElementById('testTotal').innerHTML = `<b>${d.tests.total}</b> tests in total, run on every push.`;
 }
 </script>
