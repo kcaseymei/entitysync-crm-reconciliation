@@ -2,6 +2,8 @@
 
 *Automated CRM entity resolution with human-in-the-loop reconciliation.*
 
+<p align="center"><img src="docs/assets/header-doodle.png" alt="Doodle: five messy CRM records grouped into two customers" width="600"></p>
+
 > Developed as part of a technical take-home assessment, using a fictional senior living operator and a sandbox CRM environment.
 
 **Demo (2.5 min):** reviewing proposals, approving a change of ownership, rejecting one, and checking the result in the CRM.
